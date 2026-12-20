@@ -20,7 +20,8 @@
 *.py[cod]
 *.swo
 *.swp
-*.tmpdata/resume/
+*.tmp
+data/resume/
 *_rsa
 *~
 .DS_Store

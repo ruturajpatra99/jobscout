@@ -602,5 +602,27 @@ class TestJobDatabase:
         assert db.get_job("test", "1")["applied"] == 1
 
 
+class TestResumeParser:
+    """Tests for ResumeParser."""
+
+    def test_extract_skills(self, tmp_path):
+        from src.resume_parser import ResumeParser
+        resume_file = tmp_path / "resume.txt"
+        resume_file.write_text("Experienced Python and SQL developer with Django and React skills.", encoding="utf-8")
+
+        parser = ResumeParser(str(resume_file))
+        skills = parser.extract_skills(["Python", "Java", "SQL", "Docker"])
+        assert set(skills) == {"Python", "SQL"}
+
+    def test_estimate_experience_months(self, tmp_path):
+        from src.resume_parser import ResumeParser
+        resume_file = tmp_path / "resume.txt"
+        resume_file.write_text("Worked as a software engineer for 3 years building web apps.", encoding="utf-8")
+
+        parser = ResumeParser(str(resume_file))
+        months = parser.estimate_experience_months()
+        assert months == 36
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

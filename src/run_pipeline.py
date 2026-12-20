@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from src.config import Config
+from src.config import Config, SkillCategory
 from src.sources.manager import SourceManager
 from src.filters.manager import FilterManager
 from src.scoring.matcher import SkillMatcher
@@ -17,6 +17,7 @@ from src.storage.database import JobDatabase
 from src.exporters.markdown_exporter import MarkdownExporter
 from src.exporters.excel_exporter import ExcelExporter
 from src.exporters.csv_exporter import CSVExporter
+from src.resume_parser import ResumeParser
 
 
 def setup_logging(level: str = "INFO", log_file: Path | None = None) -> logging.Logger:
@@ -49,11 +50,37 @@ def setup_logging(level: str = "INFO", log_file: Path | None = None) -> logging.
 class JobSearchPipeline:
     """Orchestrates the complete job search pipeline."""
 
-    def __init__(self, config_path: str = "config.yaml", logger: logging.Logger | None = None):
+    def __init__(self, config_path: str = "config.yaml", resume_path: str | None = None, logger: logging.Logger | None = None):
         self.config_path = str(config_path)
         self.config = Config.load(config_path)
         self.logger = logger or logging.getLogger("job_search")
         self.stats = {}
+
+        if resume_path:
+            self.logger.info(f"Parsing resume: {resume_path}")
+            parser = ResumeParser(resume_path)
+
+            # Extract skills from resume that are in our config
+            all_known_skills = []
+            for category in self.config.skills.categories.values():
+                all_known_skills.extend(category.skills)
+
+            found_skills = parser.extract_skills(all_known_skills)
+            if found_skills:
+                self.logger.info(f"Found {len(found_skills)} matching skills in resume: {', '.join(found_skills)}")
+                # Create a temporary category for resume skills with high weight
+                self.config.skills.categories["resume_skills"] = SkillCategory(
+                    skills=found_skills,
+                    weight=5  # Higher weight for skills actually on resume
+                )
+
+            # Estimate experience if not explicitly set in config or if user wants auto-detection
+            detected_months = parser.estimate_experience_months()
+            if detected_months > 0:
+                self.logger.info(f"Detected {detected_months // 12} years of experience from resume")
+                # We could override config here, but let's stick to config if it's explicitly set to something else
+                # Or maybe provide a way to override it. For now, let's just log it.
+
 
     def run(self, dry_run: bool = False) -> dict[str, Any]:
         """Execute the full pipeline."""
@@ -203,6 +230,7 @@ def main():
     parser.add_argument("--mark-applied", nargs=2, metavar=("SOURCE", "SOURCE_ID"),
                         help="Mark a job as applied (source and source_id)")
     parser.add_argument("--list-applied", action="store_true", help="List all applied jobs")
+    parser.add_argument("--resume", help="Path to resume file for skill extraction")
     args = parser.parse_args()
 
     log_file = Path(args.log_file) if args.log_file else None
@@ -230,7 +258,7 @@ def main():
                 logger.info("No applied jobs found")
             sys.exit(0)
 
-        pipeline = JobSearchPipeline(args.config, logger)
+        pipeline = JobSearchPipeline(args.config, resume_path=args.resume, logger=logger)
         stats = pipeline.run(dry_run=args.dry_run)
 
         # Exit codes: 1 means the run found nothing at all (a fetch problem worth

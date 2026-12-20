@@ -113,11 +113,19 @@ Never put keys in `config.yaml`.
 
 ### 3. `data/resume/` — Resume storage (Optional)
 
-You can place your resume files here. 
+Place your resume file here to automatically extract skills and experience for matching:
+
+```powershell
+copy my_resume.pdf data/resume/
+```
 
 > **⚠️ SECURITY WARNING:** If you intend to push this repository to a public git hosting site (like GitHub), **do NOT** store your actual, sensitive resume files in this folder. This directory is intentionally included in `.gitignore` to prevent accidental commits of personal data. If you upload a file here, keep it strictly local to your machine.
 
-*Note: The current agent does not automatically parse resumes in this folder. This folder serves as a local storage placeholder for potential future features.*
+**Resume Parsing:** Use `--resume PATH` to specify a resume file. The parser extracts skills that match your `config.yaml` skills list and reports them with higher weight. It also estimates your years of experience from the resume content. Currently supports plain text and PDF files.
+
+```powershell
+python -m src.run_pipeline --resume data/resume/my_resume.pdf
+```
 
 ## Run
 

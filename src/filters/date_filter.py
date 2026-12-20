@@ -123,7 +123,15 @@ class DateFilter:
                 rejected.append(job)
                 continue
 
-            if job.posted_date >= cutoff:
+            # Handle aware vs naive datetimes
+            job_date = job.posted_date
+            check_cutoff = cutoff
+            if job_date.tzinfo is not None and check_cutoff.tzinfo is None:
+                job_date = job_date.replace(tzinfo=None)
+            elif job_date.tzinfo is None and check_cutoff.tzinfo is not None:
+                check_cutoff = check_cutoff.replace(tzinfo=None)
+
+            if job_date >= check_cutoff:
                 valid.append(job)
             else:
                 rejected.append(job)
@@ -139,4 +147,12 @@ class DateFilter:
             return False
 
         cutoff = reference_date - timedelta(days=self.max_age_days)
-        return job.posted_date >= cutoff
+
+        # Handle aware vs naive datetimes
+        job_date = job.posted_date
+        if job_date.tzinfo is not None and cutoff.tzinfo is None:
+            job_date = job_date.replace(tzinfo=None)
+        elif job_date.tzinfo is None and cutoff.tzinfo is not None:
+            cutoff = cutoff.replace(tzinfo=None)
+
+        return job_date >= cutoff
