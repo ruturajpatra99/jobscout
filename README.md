@@ -111,6 +111,14 @@ You can skip this entirely: JobSpy, Greenhouse and Lever need no keys. Fill in
 `ADZUNA_*`, `JSEARCH_API_KEY` or `SERPAPI_KEY` only if you want those sources.
 Never put keys in `config.yaml`.
 
+### 3. `data/resume/` — Resume storage (Optional)
+
+You can place your resume files here. 
+
+> **⚠️ SECURITY WARNING:** If you intend to push this repository to a public git hosting site (like GitHub), **do NOT** store your actual, sensitive resume files in this folder. This directory is intentionally included in `.gitignore` to prevent accidental commits of personal data. If you upload a file here, keep it strictly local to your machine.
+
+*Note: The current agent does not automatically parse resumes in this folder. This folder serves as a local storage placeholder for potential future features.*
+
 ## Run
 
 ```powershell

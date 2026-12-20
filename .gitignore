@@ -1,63 +1,54 @@
+
+# Browser/cookies
+# Data
+# Distribution / packaging
 # Environment & Secrets
+# Generated reports
+# IDE
+# Local config (config.example.yaml is the committed template)
+# Logs
+# OS
+# Python
+# Temporary
+*$py.class
+*.cookie
+*.crt
+*.egg-info/
+*.key
+*.log
+*.pem
+*.py[cod]
+*.swo
+*.swp
+*.tmpdata/resume/
+*_rsa
+*~
+.DS_Store
+.coverage
 .env
 .env.local
-*.pem
-*.key
-*_rsa
-*.crt
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-ENV/
-.pytest_cache/
-.coverage
-htmlcov/
-.mypy_cache/
-.ruff_cache/
-
-# Local config (config.example.yaml is the committed template)
-config.yaml
-
-# IDE
-.vscode/
 .idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
+.mypy_cache/
+.pip_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.vscode/
+ENV/
 Thumbs.db
-
-# Logs
-logs/
-*.log
-
-# Generated reports
-output/
-
-# Data
+__pycache__/
+build/
+config.yaml
+cookies/
 data/*.db
 data/*.db-journal
 data/*.sqlite
 data/*.sqlite-journal
-
-# Browser/cookies
-cookies/
-*.cookie
-
-# Distribution / packaging
 dist/
-build/
-*.egg-info/
-.pip_cache/
-
-# Temporary
-tmp/
+env/
+htmlcov/
+logs/
+output/
 temp/
-*.tmp
+tmp/
+venv/
