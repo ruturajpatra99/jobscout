@@ -1,0 +1,63 @@
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+*_rsa
+*.crt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local config (config.example.yaml is the committed template)
+config.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Generated reports
+output/
+
+# Data
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/*.sqlite-journal
+
+# Browser/cookies
+cookies/
+*.cookie
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+.pip_cache/
+
+# Temporary
+tmp/
+temp/
+*.tmp

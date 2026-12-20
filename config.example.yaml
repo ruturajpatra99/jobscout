@@ -1,0 +1,136 @@
+# ============================================================================
+# Job Search Agent - configuration
+# ============================================================================
+# Copy this file to `config.yaml` and edit the values for your own search:
+#
+#   cp config.example.yaml config.yaml      # macOS / Linux
+#   copy config.example.yaml config.yaml    # Windows
+#
+# `config.yaml` is where YOU put your real preferences. The two required keys
+# are `experience_months` and `max_posting_age_days`; every other section has
+# a default and can be left out entirely.
+#
+# Never put API keys in this file - they belong in `.env` (see .env.example).
+# ============================================================================
+
+# How much experience you have, in months. Used to accept/reject jobs that
+# state a range, and to score how well the requirement fits you.
+#   0-12   = student / fresher        24 = 2 years        60 = 5 years
+experience_months: 12
+
+# Ignore jobs posted more than this many days ago.
+max_posting_age_days: 7
+
+# ---------------------------------------------------------------------------
+# What to search for
+# ---------------------------------------------------------------------------
+job_titles:
+  # Job titles you want. Each one is searched separately on every source, so
+  # keep this list short (5-15) or a single run gets slow.
+  search_terms:
+    - "Software Engineer"
+    - "Backend Developer"
+
+  # Optional: extra phrases appended to the search (e.g. specific technologies
+  # or role variants you also accept). Leave empty if you don't need them.
+  extra_terms: []
+
+# Places to search. Use whatever the job sites understand as a location string:
+# "Berlin", "New York, NY", "Remote - US", "London, United Kingdom".
+# A single "Remote" entry works on most sources.
+locations:
+  - "Remote"
+
+# ---------------------------------------------------------------------------
+# Seniority words that should exclude a job
+# ---------------------------------------------------------------------------
+# Any job whose TITLE contains one of these (whole-word match, case
+# insensitive) is dropped. Set this to an empty list [] to disable the
+# title filter entirely and rely only on experience ranges.
+#
+# If you leave this section out, a sensible built-in list is used:
+#   senior, lead, staff, principal, manager, director, head of, vp,
+#   vice president, architect, chief
+excluded_seniority_keywords:
+  - "senior"
+  - "staff"
+  - "principal"
+  - "lead"
+  - "manager"
+  - "director"
+
+# ---------------------------------------------------------------------------
+# Your skills, in groups you name yourself
+# ---------------------------------------------------------------------------
+# The scorer matches these against each job's title + description using whole
+# words ("R" will not match inside "reporting" or "Azure").
+#
+#   weight = how much this group counts in your overall score.
+#            Anything above 0 works; relative values are what matter.
+#
+# Category names are completely free - use whatever grouping makes sense to
+# you. A group scores (skills found / skills listed) * 100, and the groups are
+# then averaged by weight into your 0-100 match score.
+#
+# 70% of the score comes from these skills, 30% from the experience fit.
+skills:
+  core:
+    skills: ["Python", "SQL", "Git"]
+    weight: 3
+  frameworks:
+    skills: ["Django", "FastAPI", "Flask"]
+    weight: 2
+  infrastructure:
+    skills: ["Docker", "PostgreSQL", "Redis"]
+    weight: 2
+  nice_to_have:
+    skills: ["Kubernetes", "Terraform", "GraphQL"]
+    weight: 1
+
+# ---------------------------------------------------------------------------
+# Data sources
+# ---------------------------------------------------------------------------
+sources:
+  # JobSpy scrapes public job boards. No API key needed.
+  # Available sites: linkedin, indeed, naukri, glassdoor, zip_recruiter,
+  # bdjobs, bmltjob, google. Start with 2-3; more means slower and noisier.
+  jobspy:
+    enabled: true
+    sites: ["linkedin", "indeed"]
+    results_wanted: 50          # per search term, per location, per site
+    hours_old: 168              # 7 days; keep >= max_posting_age_days * 24
+    country_indeed: "usa"       # Indeed country code: usa, india, uk, canada,
+                                # germany, france, australia, ...
+
+  # Greenhouse: company career boards, no key needed. List the company slugs
+  # that appear in their URLs, e.g. "stripe" for stripe.greenhouse.io.
+  greenhouse:
+    enabled: false
+    companies: []
+
+  # Lever: same idea, for companies on "jobs.lever.co/<slug>".
+  lever:
+    enabled: false
+    companies: []
+
+  # Key-based APIs. Add the credentials to .env, then enable them here.
+  adzuna:
+    enabled: false
+  jsearch:
+    enabled: false
+  serpapi:
+    enabled: false
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+# Every value here is optional - delete this whole section to use the defaults.
+output:
+  directory: "output"           # where exports are written
+  db_path: "data/jobs.db"       # SQLite history + applied tracking
+  markdown_file: "jobs_latest.md"
+  excel_file_pattern: "jobs_{timestamp}.xlsx"
+  csv_file: "jobs_latest.csv"
+
+logging:
+  level: "INFO"                 # DEBUG | INFO | WARNING | ERROR
